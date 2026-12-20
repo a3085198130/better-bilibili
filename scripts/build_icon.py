@@ -38,7 +38,8 @@ def build():
             6 + 16 * len(sizes) + len(data),
         )
         data += raw
-    Path("better_bilibili/ui/app.ico").write_bytes(header + data)
+    root = Path(__file__).resolve().parents[1]
+    (root / "better_bilibili/ui/app.ico").write_bytes(header + data)
 
 
 if __name__ == "__main__":

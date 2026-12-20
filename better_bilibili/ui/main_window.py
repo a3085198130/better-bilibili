@@ -629,6 +629,31 @@ def settings(window):
     form.addRow(right)
     form = section(1, "保存位置")
     folder = QLineEdit(d["download_dir"])
+    folder.setObjectName("downloadDirectory")
+    folder_status = QLabel(objectName="muted")
+    folder_status.setTextFormat(Qt.PlainText)
+    folder_status.setWordWrap(True)
+    folder.textChanged.connect(folder_status.clear)
+
+    def directory():
+        value = folder.text().strip()
+        if not value:
+            raise ValueError("请填写下载目录")
+        path = Path(value)
+        if not path.is_absolute():
+            raise ValueError("请填写完整的下载路径，或点击「选择…」")
+        return str(path)
+
+    def save_directory():
+        try:
+            cfg.save(download_dir=directory())
+        except (OSError, ValueError) as exc:
+            folder_status.setText(f"保存失败 · {exc}")
+            return
+        folder.setText(cfg.data["download_dir"])
+        folder_status.setText("下载目录已保存，新任务将使用此路径。")
+
+    folder.returnPressed.connect(save_directory)
     ff = QLineEdit(d["ffmpeg_path"])
     ff.setPlaceholderText("留空自动检测 PATH")
     advanced = section(4, "FFmpeg 与日志")
@@ -664,7 +689,12 @@ def settings(window):
         browse = QPushButton("选择…")
         browse.clicked.connect(lambda _, f=field: choose(f))
         row.addWidget(browse)
+        if field is folder:
+            save_path = QPushButton("保存", objectName="primary")
+            save_path.clicked.connect(save_directory)
+            row.addWidget(save_path)
         (form if field is folder else advanced).addRow(title, row)
+    form.addRow(folder_status)
     advanced.addRow(detect, result)
     advanced.addRow(logs)
     advanced.addRow(manual)
@@ -712,11 +742,9 @@ def settings(window):
     clear.clicked.connect(window.logout)
 
     def save(status):
-        if not folder.text().strip():
-            return status.setText("请填写下载目录")
         try:
             cfg.save(
-                download_dir=folder.text().strip(),
+                download_dir=directory(),
                 ffmpeg_path=ff.text().strip(),
                 default_quality=quality.currentText(),
                 max_concurrent=jobs.value(),

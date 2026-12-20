@@ -1,5 +1,9 @@
 # Better-Bilibili 本地媒体工作台
 
+在「设置 → 下载配置 → 保存位置」选择目录或输入完整路径，点击旁边的「保存」或按回车。看到保存成功提示后，重启仍会使用该目录。已入队任务沿用原路径，旧文件不会移动。
+
+项目源码位于 `better_bilibili/`，测试位于 `tests/`，辅助脚本位于 `scripts/`。详见 [维护说明](docs/README.md)。
+
 使用 uv 和 Python 3.12。在仓库根目录运行以下命令。
 
 ~~~sh
@@ -39,7 +43,7 @@ Qt AppDataLocation 下保存 app.db、config.json 和 window.ini。新安装默�
 
 ## Windows 发布与自检
 
-使用 Windows x64、Python 3.12 和 uv。在仓库根目录用 PowerShell 执行以下命令。默认使用项目内的图标，修改图稿后运行 `uv run python build_icon.py` 可重新生成。
+使用 Windows x64、Python 3.12 和 uv。在仓库根目录用 PowerShell 执行以下命令。默认使用项目内的图标，修改图稿后运行 `uv run python scripts/build_icon.py` 可重新生成。
 
 ~~~powershell
 uv sync --locked

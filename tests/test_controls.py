@@ -1,5 +1,6 @@
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QIcon
+from PySide6.QtWidgets import QLineEdit, QPushButton
 
 from better_bilibili.models.database import connect
 from better_bilibili.ui.controls import Stepper, Switch
@@ -35,3 +36,32 @@ def test_compact_controls(tmp_path, qtbot):
     w.tray.hide()
     w.close()
     db.close()
+
+
+def test_download_directory_survives_restart(tmp_path, qtbot):
+    target = tmp_path / "我的 视频"
+    for first in (True, False):
+        cfg = Config(tmp_path)
+        db = connect(tmp_path)
+        window = MainWindow(cfg, db)
+        qtbot.addWidget(window)
+        window.navigate(11)
+        window.categories.button(1).click()
+        window.show()
+        field = window.findChild(QLineEdit, "downloadDirectory")
+        if first:
+            save = next(
+                b for b in window.findChildren(QPushButton) if b.text() == "保存"
+            )
+            assert save.isVisible()
+            field.setText(str(target))
+            save.click()
+            assert target.is_dir() and cfg.data["download_dir"] == str(target)
+            field.setText(" ")
+            save.click()
+            assert cfg.data["download_dir"] == str(target)
+        else:
+            assert field.text() == str(target)
+        window.tray.hide()
+        window.close()
+        db.close()
