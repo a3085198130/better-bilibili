@@ -54,3 +54,6 @@ cache/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# 预览图
+*.png
