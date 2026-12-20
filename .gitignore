@@ -1,0 +1,56 @@
+# Python / 虚拟环境 / 缓存
+.venv/
+venv/
+env/
+.uv*/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# IDE / 编辑器
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# 打包与发布产物（安装包走 Releases，不进仓库）
+build/
+dist/
+release/
+*.spec.bak
+*.exe
+*.msi
+*.zip
+*.sha256
+
+# 运行时数据 / 日志 / 本地数据库 / 敏感凭据
+*.db
+*.sqlite
+*.sqlite3
+*.log
+logs/
+.env
+.env.*
+cookies.txt
+*cookie*
+*.session
+
+# 临时文件 / 更新缓存
+tmp/
+temp/
+cache/
+*.tmp
+*.bak
+*.old
+
+# 操作系统文件
+.DS_Store
+Thumbs.db
+Desktop.ini
