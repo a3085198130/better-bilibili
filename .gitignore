@@ -57,3 +57,5 @@ Desktop.ini
 
 # 预览图
 *.png
+/frontend/node_modules/
+/frontend/dist/

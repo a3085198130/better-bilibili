@@ -441,6 +441,9 @@ class MainWindow(QMainWindow):
 
     def clear_session(self):
         self.checking = None
+        for player in list(getattr(self, "players", ())):
+            if player.isVisible():
+                player.reject()
         self.auth_pool.clear()
         self.popup.hide()
         self.cookie_field.clear()
@@ -489,6 +492,9 @@ class MainWindow(QMainWindow):
             self.hide()
             return
         self.checking = None
+        for player in list(getattr(self, "players", ())):
+            if player.isVisible():
+                player.reject()
         self.auth_pool.clear()
         if self.login_dialog.isVisible():
             self.login_dialog.reject()
@@ -506,7 +512,8 @@ class MainWindow(QMainWindow):
             page.cancel.set()
             page.images.clear()
         if (
-            self.network.activeThreadCount()
+            getattr(self, "players", None)
+            or self.network.activeThreadCount()
             or self.pictures.activeThreadCount()
             or self.auth_pool.activeThreadCount()
             or self.monitor.pool.activeThreadCount()
@@ -777,6 +784,24 @@ def settings(window):
         panel.addWidget(button, 0, Qt.AlignRight)
         panel.addWidget(feedback)
         button.clicked.connect(lambda _, label=feedback: save(label))
+    window.preferences = {
+        "download_dir": folder,
+        "ffmpeg_path": ff,
+        "max_concurrent": jobs,
+        "monitor_interval": interval,
+        "default_quality": quality,
+        "close_to_tray": tray,
+        **options,
+    }
+    window.preference_actions = {
+        "directory": lambda: choose(folder),
+        "binary": lambda: choose(ff),
+        "detect": detect.click,
+        "logs": logs.click,
+        "save": lambda: save(status),
+        "path": save_directory,
+    }
+    window.preference_messages = (status, folder_status, result)
     return shell
 
 

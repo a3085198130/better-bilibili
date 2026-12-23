@@ -5,13 +5,72 @@ from http.cookies import SimpleCookie
 from pathlib import Path
 from threading import Lock
 from time import monotonic
+from urllib.parse import urlsplit
 
 from PySide6.QtCore import QThread, Signal
-from yt_dlp import YoutubeDL
+from yt_dlp import YoutubeDL as BaseDL
+from yt_dlp.extractor.bilibili import BiliBiliIE as BaseIE
+from yt_dlp.networking.exceptions import TransportError
 
 from ..utils.ffmpeg_utils import find_ffmpeg
 
 _publish_lock = Lock()
+
+
+class BiliBiliIE(BaseIE):
+    def extract_formats(self, play_info):
+        dash = play_info.get("dash") or {}
+        for kind in ("audio", "video"):
+            for stream in dash.get(kind) or []:
+                primary = stream.get("baseUrl") or stream.get("base_url")
+                mirrors = stream.get("backupUrl") or stream.get("backup_url") or []
+                if primary:
+                    self._downloader.mirrors[primary] = [
+                        u
+                        for u in mirrors
+                        if u.startswith("https://")
+                        and (urlsplit(u).hostname or "").endswith(
+                            (".bilivideo.com", ".bilivideo.cn", ".bilibili.com")
+                        )
+                    ]
+        return super().extract_formats(play_info)
+
+
+class YoutubeDL(BaseDL):
+    def __init__(self, params):
+        super().__init__(params)
+        self.mirrors = {}
+        self.add_info_extractor(BiliBiliIE())
+
+    def dl(self, name, info, subtitle=False, test=False):
+        from .ranges import fetch_ranges
+
+        if (
+            not subtitle
+            and not test
+            and isinstance(name, str)
+            and name != "-"
+            and info.get("url") in self.mirrors
+            and not info.get("fragments")
+            and not Path(name + ".part").exists()
+            and fetch_ranges(self, name, info)
+        ):
+            return True, True
+        return super().dl(name, info, subtitle, test)
+
+    def urlopen(self, req):
+        try:
+            return super().urlopen(req)
+        except TransportError:
+            for url in self.mirrors.get(getattr(req, "url", None), []):
+                backup = req.copy()
+                backup.update(url=url)
+                backup.headers.pop("Cookie", None)
+                try:
+                    return super().urlopen(backup)
+                except TransportError:
+                    continue
+            raise
 
 
 def safe_name(text, limit):
@@ -71,6 +130,12 @@ def publish(path, opts, bvid, info):
 
 def summary(exc):
     msg = str(exc)
+    if "UNEXPECTED_EOF" in msg or "Connection reset" in msg:
+        return "媒体连接中断，请检查网络或代理后重试"
+    if "Requested format is not available" in msg:
+        return "当前清晰度不可用，请尝试其他画质"
+    if "Postprocessing:" in msg:
+        return "FFmpeg 处理失败，请检查安装路径和磁盘空间"
     if "412" in msg or "-352" in msg:
         return "B站风控限制，请稍后重试"
     if any(
@@ -147,7 +212,12 @@ class DownloadWorker(QThread):
                     ):
                         self.error = (
                             reason
-                            if not self.cookie or "权限" in reason or "风控" in reason
+                            if not self.cookie
+                            or reason.startswith(
+                                ("媒体连接", "当前清晰度", "FFmpeg 处理", "目录不可写")
+                            )
+                            or "权限" in reason
+                            or "风控" in reason
                             else f"{type(exc).__name__}，请检查网络或 FFmpeg"
                         )
                         return
@@ -194,6 +264,7 @@ class DownloadWorker(QThread):
             "socket_timeout": 12,
             "retries": 2,
             "quiet": True,
+            "noprogress": True,
             "no_warnings": True,
             "progress_hooks": [self.hook],
             "post_hooks": [paths.append],

@@ -1,5 +1,19 @@
 # Better-Bilibili 本地媒体工作台
 
+## React 桌面界面（非商业预览）
+
+界面部分改编自 [anYuJia/better-douyin](https://github.com/anYuJia/better-douyin/tree/b80a4453f3a0935af2bbce4909d706a24cf04177)，Copyright (c) 2024-present anYuJia。上游样式、首页及光晕组件适用 [Better Douyin Non-Commercial License](frontend/LICENSE)。保留原许可与署名，商业用途请联系原作者。
+
+安装 Node.js 及 uv 后，在项目根目录构建并启动。
+
+~~~powershell
+npm --prefix frontend ci
+npm --prefix frontend run build
+uv run --locked python -m better_bilibili.main
+~~~
+
+通过 Qt WebEngine 加载本地构建产物，由 QWebChannel 连接原有的 B 站页面与服务。登录、下载确认和监控编辑沿用原生对话框。修改前端源码后重新执行构建。未构建时自动使用原生界面，也可加 `--native` 切回。打包前先构建前端，spec 会收集页面资源和原许可。自检成功时日志包含 `React UI loaded`。
+
 在「设置 → 下载配置 → 保存位置」选择目录或输入完整路径，点击旁边的「保存」或按回车。看到保存成功提示后，重启仍会使用该目录。已入队任务沿用原路径，旧文件不会移动。
 
 项目源码位于 `better_bilibili/`，测试位于 `tests/`，辅助脚本位于 `scripts/`。详见 [维护说明](docs/README.md)。
@@ -66,3 +80,9 @@ Get-Content "$env:APPDATA\Better-Bilibili-SelfTest\logs\app.log" -Tail 4
 2. **Qt 插件异常**。在 _internal 中递归查找 platforms/qwindows.dll 和 imageformats/qwebp.dll。检查环境中的 QT_PLUGIN_PATH、QT_QPA_PLATFORM_PLUGIN_PATH 和 QT_QPA_PLATFORM 是否指向其他 Qt 安装或测试环境。排查时可将 spec 中 console 改为 True，设置 $env:QT_DEBUG_PLUGINS='1' 后重新打包并从终端启动。
 3. **FFmpeg 未找到**。先检查设置中的显式路径，清空后依次查找 exe 旁的 bin、exe 目录、包内 bin、包内根目录及 PATH。运行 .\_internal\bin\ffmpeg.exe -version 和 .\_internal\bin\ffprobe.exe -version 验证可执行性。若使用动态链接版本，还需随附其依赖 DLL。
 4. **yt-dlp 提取器异常**。使用内嵌 Python API，无需 yt-dlp.exe。核对自检日志中的 BiliBili 提取器，确认通过 uv sync --locked 同步开发依赖并使用仓库 spec 构建。登录后访问仍受限时检查账号权限和日志，避免重复请求。
+
+## 0.3.0 播放与监控
+
+- 点击视频封面或「我的下载」中的播放按钮，打开与主窗口同尺寸的播放器。空格切换播放和暂停，F 切换全屏，Esc 关闭。在线播放优先使用已下载的第一分 P，未命中时先缓存并合并最高 720p 的第一分 P，关闭时清理临时文件。长视频需要等待，并需要足够的临时磁盘空间。
+- DASH 下载先请求 4 MiB，确认服务器支持字节范围后最多三路并发获取后续分段。已有断点或不支持范围请求时使用 yt-dlp 常规下载。实际速度受带宽和媒体服务器影响。
+- 「监控中心」展示已启用作者、检测状态和最近活动。「作者管理」中可新增或编辑规则，「自动设置」可暂停或恢复调度。最近活动保留本次运行最多 100 条，启动时以数据库中每位作者的最后一次检测填充。

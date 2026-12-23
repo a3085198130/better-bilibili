@@ -1,7 +1,7 @@
 from datetime import datetime
+from pathlib import Path
 
-from PySide6.QtCore import Qt, QUrl
-from PySide6.QtGui import QDesktopServices
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QHBoxLayout,
     QListWidget,
@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from ..player import show_player
 from .common import Empty
 
 
@@ -59,7 +60,9 @@ class Notifications(QWidget):
         key, uid, path = item.data(Qt.UserRole)
         self.modify("UPDATE Notification SET is_read=1 WHERE id=?", (key,))
         if path:
-            if not QDesktopServices.openUrl(QUrl.fromLocalFile(path)):
+            if Path(path).is_file():
+                show_player(self.window(), Path(path).name, path=path)
+            else:
                 QMessageBox.warning(self, "打开失败", "无法打开本地视频")
         elif uid:
             self.open_space(uid)

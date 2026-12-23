@@ -1,0 +1,400 @@
+html {
+  font-size: 14px;
+}
+body {
+  font-family: "Microsoft YaHei UI", sans-serif;
+}
+.shell {
+  display: flex;
+  height: 100vh;
+}
+aside {
+  background: white;
+  width: 210px;
+  display: flex;
+  flex-direction: column;
+  padding: 0 14px;
+  box-shadow:
+    1px 0 #ddd,
+    16px 0 40px #1111;
+  position: relative;
+  z-index: 3;
+}
+aside.small {
+  width: 68px;
+}
+aside button,
+.tools,
+header,
+footer,
+.profile,
+.author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.brand {
+  font-size: 16px;
+  font-weight: 750;
+  text-align: left;
+  height: 80px;
+  color: #1d1d1f;
+}
+.brand small {
+  display: block;
+  font-size: 12px;
+  margin-top: 3px;
+}
+.caption {
+  height: 36px;
+  justify-content: space-between;
+  color: #86868b;
+  font-size: 12px;
+  font-weight: 600;
+}
+nav {
+  flex: 1;
+  overflow: auto;
+}
+nav button,
+.account {
+  width: 100%;
+  color: #86868b;
+  font-weight: 600;
+  border-radius: 15px;
+  padding: 0 13px;
+  height: 42px;
+  margin: 4px 0;
+}
+nav button:hover,
+footer button:hover,
+.popup button:hover {
+  background: #f7f7f9;
+}
+.small button {
+  justify-content: center;
+  padding: 0;
+}
+.account {
+  height: 62px;
+  color: #222;
+  font-size: 12px;
+}
+.account span {
+  background: #ffe5ec;
+  color: #fe2c55;
+  border-radius: 50%;
+  padding: 6px 10px;
+}
+.soft,
+.soft:hover,
+article button.soft {
+  background: #ffe8ee;
+  color: #fe2c55;
+}
+.panel,
+footer {
+  background: white;
+  border-radius: 18px;
+  box-shadow:
+    0 1px 3px #1111,
+    0 10px 36px #23232a0d;
+  border: 1px solid #1111;
+}
+.popup {
+  position: absolute;
+  bottom: 70px;
+  padding: 15px;
+  width: 184px;
+}
+.popup small {
+  display: block;
+  color: #00b586;
+  margin-bottom: 10px;
+}
+.popup button {
+  padding: 10px;
+  width: 100%;
+}
+.popup button:last-child {
+  color: #ff4658;
+}
+main {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+}
+article {
+  padding: 40px 25px 90px;
+  max-width: 1450px;
+  margin: auto;
+}
+header,
+.tools,
+.profile,
+.author {
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+header h1 {
+  margin-right: auto;
+}
+article h1 {
+  font-weight: 750;
+  font-size: 21px;
+}
+article button,
+input:not([type="checkbox"]),
+select,
+footer button {
+  background: white;
+  border-radius: 10px;
+  border: 1px solid #e2e2e6;
+  padding: 9px 13px;
+  font-size: 13px;
+}
+article button:hover {
+  border-color: #fe2c55;
+}
+article .pink {
+  color: white;
+  background: #fe2c55;
+  border-color: #fe2c55;
+  font-weight: 600;
+}
+form.tools {
+  padding: 16px;
+}
+input:not([type]) {
+  flex: 1;
+  min-width: 140px;
+}
+input,
+progress {
+  accent-color: #fe2c55;
+}
+input[type="number"] {
+  width: 74px;
+}
+article p,
+small {
+  color: #86868b;
+  font-size: 12px;
+}
+article p {
+  margin: 12px 0;
+}
+.stat {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 9px;
+  padding: 18px 6px;
+  min-width: 0;
+}
+.stat strong {
+  font-size: 14px;
+}
+.profile,
+.author {
+  padding: 22px;
+  gap: 18px;
+}
+.profile > div {
+  flex: 1;
+}
+.profile img,
+.author img {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.profile button {
+  border-radius: 20px;
+  margin: 6px 4px 0 0;
+}
+.profile span b {
+  font-size: 19px;
+}
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(212px, 1fr));
+  gap: 18px;
+}
+.video {
+  overflow: hidden;
+  position: relative;
+  padding-bottom: 12px;
+}
+.video input {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  width: 18px;
+  height: 18px;
+}
+.video img {
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  width: 100%;
+  background: #eee;
+}
+.video b,
+.video small {
+  display: block;
+  margin: 10px 14px 0;
+}
+.video button {
+  border: 0;
+  color: #696971;
+  padding-bottom: 0;
+}
+.tablebox {
+  overflow: auto;
+}
+table {
+  width: 100%;
+  text-align: left;
+  font-size: 13px;
+}
+td,
+th,
+.note {
+  padding: 14px 10px;
+  white-space: pre-line;
+  border-bottom: 1px solid #1111;
+}
+th {
+  color: #86868b;
+}
+td button {
+  margin: 2px;
+  padding: 6px;
+}
+td:last-child {
+  min-width: 160px;
+}
+progress {
+  max-width: 80px;
+}
+.empty {
+  padding: 65px;
+  text-align: center;
+}
+.empty button {
+  margin-left: 20px;
+}
+.note {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+.gallery + .tools,
+.tablebox + .tools {
+  margin-top: 18px;
+}
+footer {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  padding: 6px;
+  gap: 2px;
+  border-radius: 30px;
+  box-shadow: 0 10px 40px #1112;
+}
+footer button {
+  border: none;
+  color: #767681;
+  padding: 7px 10px;
+}
+footer button:first-child {
+  color: #222;
+  box-shadow: 0 1px 4px #1112;
+}
+
+.prefs {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 20px;
+  max-width: 864px;
+  align-items: start;
+}
+.prefs .panel {
+  padding: 18px;
+  margin-bottom: 16px;
+}
+.prefs > section button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 0;
+  width: 100%;
+  margin-top: 5px;
+  color: #81818a;
+}
+.prefs > section .soft {
+  color: #fe2c55;
+  font-weight: 600;
+}
+.prefs h2 {
+  font-size: 15px;
+  font-weight: 650;
+  margin-bottom: 13px;
+}
+.prefs .option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 0;
+  border-top: 1px solid #eee;
+  font-weight: 600;
+}
+.option small {
+  display: block;
+  font-weight: 400;
+  margin-top: 5px;
+}
+.option input[role="switch"] {
+  appearance: none;
+  width: 44px;
+  height: 24px;
+  border-radius: 20px;
+  background: #e4e4e7;
+  cursor: pointer;
+}
+.option input[role="switch"]:checked {
+  background: #fe2c55;
+}
+.option input[role="switch"]:before {
+  content: "";
+  display: block;
+  margin: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #71717a;
+}
+.option input[role="switch"]:checked:before {
+  transform: translateX(20px);
+  background: #18181b;
+}
+.prefs .user {
+  padding: 14px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  white-space: pre-line;
+}
+.prefs select {
+  max-width: 100%;
+}
+.prefs .tools {
+  gap: 6px;
+}

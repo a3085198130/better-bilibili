@@ -116,6 +116,7 @@ class Feed(QWidget):
         self.selected.clear()
         self.checks.clear()
         self.targets.clear()
+        self.authors = []
         self.videos.clear()
         self.scroll.hide()
         self.empty.show()
@@ -130,6 +131,7 @@ class Feed(QWidget):
     def render(self, result):
         items, self.more = result
         users = self.criteria[0] == "bili_user"
+        self.authors = items if users else []
         body = QWidget()
         grid = QGridLayout(body)
         grid.setSpacing(14)

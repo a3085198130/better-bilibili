@@ -1,0 +1,118 @@
+.video button.previewCover {
+  width: 100%;
+  padding: 0;
+  display: block;
+}
+.center {
+  padding: 32px 18px 90px;
+}
+.center > header h1 {
+  font-size: 19px;
+}
+.center > header > svg:first-child,
+.module header > svg,
+.event svg {
+  color: #00c58c;
+  background: #def9f2;
+  border-radius: 14px;
+  padding: 10px;
+  width: 42px;
+  height: 42px;
+}
+.center mark {
+  font-size: 11px;
+  border-radius: 20px;
+  padding: 1px 8px;
+  color: #00b383;
+  background: #e2fcf3;
+  border: 1px solid #a7efd8;
+}
+.center .panel {
+  padding: 17px;
+  margin-bottom: 16px;
+  background: white;
+  border: 1px solid #e6e6e9;
+  border-radius: 19px;
+  box-shadow: 0 8px 28px #1111;
+}
+.center small {
+  display: block;
+  margin: 4px 0;
+}
+.center section header {
+  margin: 0 0 14px;
+}
+.numbers,
+.event {
+  display: flex;
+  align-items: center;
+}
+.numbers {
+  border-top: 1px solid #eee;
+  margin: 0 -17px -17px;
+}
+.numbers div {
+  flex: 1;
+  border-right: 1px solid #eee;
+  padding: 7px 14px;
+  color: #888891;
+  font-size: 12px;
+}
+.numbers b {
+  display: block;
+  color: #222;
+  font-size: 15px;
+}
+.module {
+  max-width: 460px;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid #e3e3e6;
+  margin-top: 12px;
+}
+.module header:last-child {
+  border-top: 1px solid #eee;
+  margin: 0;
+  padding-top: 10px;
+}
+.center .event {
+  border: 1px solid #ccf4e7;
+  background: #f8fdfb;
+  border-radius: 12px;
+  margin: 10px 0;
+  padding: 8px 14px;
+  gap: 12px;
+  font-size: 13px;
+}
+.center .bad {
+  background: #fff6f7;
+  border-color: #ffc6cf;
+}
+.event svg {
+  width: 30px;
+  height: 30px;
+  padding: 7px;
+}
+.curtain {
+  position: fixed;
+  inset: 0;
+  background: #12152a44;
+  display: grid;
+  place-items: center;
+  z-index: 100;
+}
+.curtain .panel {
+  max-height: 82vh;
+  max-width: 92vw;
+  overflow: auto;
+}
+.curtain td {
+  white-space: pre-line;
+}
+.curtain input[type="number"] {
+  width: 80px;
+}
+.curtain td button {
+  padding: 0 7px;
+  margin: 2px;
+}
