@@ -198,6 +198,8 @@ class Desktop(QObject):
                 d["authors"] = getattr(p, "authors", [])
             else:
                 combo = p.group_box if i == 2 else p.folders
+                if i == 7 and combo.count():
+                    d["cards"] = getattr(p, "creator", {}).get("cards", [])
                 if not combo.isHidden():
                     d.update(
                         groups=[combo.itemText(n) for n in range(combo.count())],
@@ -256,10 +258,21 @@ class Desktop(QObject):
                     )
                 ]
             if i == 10:
-                d["interval"] = w.monitor_page.interval.value()
+                d["interval"] = w.cfg.data["monitor_interval"]
                 d["rules"] = w.manager.db.execute(
-                    "SELECT name,enabled,last_check_time,error,auto_download,interval_minutes FROM MonitorRule ORDER BY last_check_time DESC"
+                    "SELECT name,enabled,last_check_time,error,auto_download,interval_minutes,cast(uid as text),avatar,quality,last_time,last_seen_bvid FROM MonitorRule ORDER BY last_check_time DESC"
                 ).fetchall()
+                from time import time
+
+                d["authorQuality"] = w.cfg.data.get("author_quality", d["quality"])
+                d["authorAuto"] = w.cfg.data.get("author_auto", True)
+                d["gap"] = w.monitor.gap
+                d["cooldown"] = w.monitor.cooldown if time() < w.monitor.cooldown else 0
+                d["busy"] = [
+                    str(uid)
+                    for uid, stop in w.monitor.jobs.values()
+                    if not stop.is_set()
+                ]
                 d["activity"] = list(self.activity)
                 d["running"] = len(w.monitor.jobs)
         elif i == 8:
@@ -351,6 +364,32 @@ class Desktop(QObject):
             p = w.monitor_page
             if action == "refresh":
                 p.refresh()
+            elif action == "checkAll":
+                for uid in w.monitor.timers:
+                    w.monitor.check(uid, notify=False)
+            elif action == "rule":
+                uid = int(v[0])
+                if not w.manager.db.execute(
+                    "SELECT 1 FROM MonitorRule WHERE uid=?", (uid,)
+                ).fetchone():
+                    return
+                if v[1] == "remove":
+                    w.monitor.remove(uid)
+                elif v[1] == "check":
+                    w.monitor.check(uid)
+                elif v[1] == "toggle":
+                    w.monitor.set_enabled(uid, bool(v[2]))
+                elif v[1] == "save":
+                    w.monitor.save(uid, int(v[2]), v[3], bool(v[4]), bool(v[5]))
+            elif action == "defaults" and 5 <= v[0] <= 60 and 3 <= v[1] <= 120:
+                w.cfg.save(
+                    monitor_interval=v[0],
+                    author_gap=v[1],
+                    author_quality=v[2],
+                    author_auto=bool(v[3]),
+                )
+                w.monitor.gap = v[1]
+                p.interval.setValue(v[0])
             elif action == "clearActivity":
                 self.activity.clear()
             elif action == "pause":

@@ -69,17 +69,38 @@ def library(kind, page, folder=None, cancel=None, *, transport=None):
             raise ValueError("Cookie 已失效，请重新登录")
         mid = user["mid"]
         folders = []
+        cards = []
         if kind == "likes":
             items = liked_videos(api("space/like/video", vmid=mid))
             total = len(items)
             items = items[(page - 1) * 20 : page * 20]
         else:
-            folders = [
-                (f["id"], f["title"])
-                for f in (
-                    api("v3/fav/folder/created/list-all", up_mid=mid).get("list") or []
-                )
-            ]
+            pn = 1
+            seen = set()
+            while True:
+                data = api("v3/fav/folder/created/list", up_mid=mid, pn=pn, ps=20)
+                if "list" not in data:
+                    data = api("v3/fav/folder/created/list-all", up_mid=mid)
+                batch = data.get("list") or []
+                before = len(seen)
+                for f in batch:
+                    if f["id"] in seen:
+                        continue
+                    seen.add(f["id"])
+                    folders.append((f["id"], f["title"]))
+                    cards.append(
+                        {
+                            "name": f["title"],
+                            "cover": f.get("cover"),
+                            "count": f.get("media_count"),
+                        }
+                    )
+                if len(seen) == before or not data.get(
+                    "has_more",
+                    len(batch) == 20 and len(seen) < data.get("count", len(seen)),
+                ):
+                    break
+                pn += 1
             if folders:
                 if folder not in dict(folders):
                     folder = folders[0][0]
@@ -114,7 +135,12 @@ def library(kind, page, folder=None, cancel=None, *, transport=None):
             (mid, folder),
             page,
             folder,
-            {"name": user["uname"], "face": user.get("face"), "folders": folders},
+            {
+                "name": user["uname"],
+                "face": user.get("face"),
+                "folders": folders,
+                "cards": cards,
+            },
             videos,
             total,
         )

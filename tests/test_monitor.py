@@ -69,6 +69,11 @@ def test_monitor(tmp_path, qtbot, monkeypatch):
         "BV3",
         "HTTP 412",
     )
+    assert m.resume.isActive()
+    assert m.cooldown == cfg.data["monitor_resume_at"]
+    m.check(13)
+    assert not m.jobs
+    m.cooldown = 0
     gate = Event()
 
     def slow(*args):

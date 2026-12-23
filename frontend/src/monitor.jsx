@@ -1,3 +1,4 @@
+import { Authors } from "./collections";
 import React, { useState } from "react";
 import {
   Activity,
@@ -13,13 +14,19 @@ import "./monitor.css";
 
 const time = (t) =>
   t ? new Date(t * 1000).toLocaleTimeString("zh-CN", { hour12: false }) : "—";
-export function Monitor({ d, send }) {
+export function Monitor({ d, send, picture }) {
   const [modal, set] = useState(""),
     [filter, F] = useState("全部");
   const rules = d.rules || [],
     enabled = rules.filter((r) => r[1]),
     active = !d.paused && enabled.length > 0;
-  const state = d.paused ? "已暂停" : active ? "运行中" : "就绪";
+  const state = d.cooldown
+    ? "冷却中"
+    : d.paused
+      ? "已暂停"
+      : active
+        ? "运行中"
+        : "就绪";
   const events = d.activity.length
     ? d.activity
     : rules
@@ -156,7 +163,10 @@ export function Monitor({ d, send }) {
             </div>
           ))}
       </section>
-      {modal && (
+      {modal === "作者管理" && (
+        <Authors {...{ d, send, picture }} close={() => set("")} />
+      )}
+      {modal === "自动设置" && (
         <div className="curtain" onClick={() => set("")}>
           <section className="panel" onClick={(e) => e.stopPropagation()}>
             <header>
@@ -166,97 +176,24 @@ export function Monitor({ d, send }) {
                 <X />
               </button>
             </header>
-            {modal === "自动设置" ? (
-              <>
-                <header>
-                  自动监控 · {state}
-                  <em />
-                  <button onClick={() => send("pause")}>
-                    {d.paused ? "恢复" : "暂停"}
-                  </button>
-                </header>
-                <button
-                  onClick={() => {
-                    send("nav", 11);
-                    send("category", 2);
-                  }}
-                >
-                  启动与默认监控设置
+            <>
+              <header>
+                自动监控 · {state}
+                <em />
+                <button onClick={() => send("pause")}>
+                  {d.paused ? "恢复" : "暂停"}
                 </button>
-                <button onClick={authors}>按作者配置自动下载</button>
-              </>
-            ) : (
-              <>
-                <form
-                  className="tools"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    const f = new FormData(e.currentTarget);
-                    send("add", [
-                      f.get("uid"),
-                      +f.get("minutes"),
-                      f.get("quality"),
-                      f.has("auto"),
-                      f.has("latest"),
-                    ]);
-                  }}
-                >
-                  <input name="uid" placeholder="UID 或空间链接" required />
-                  <input
-                    name="minutes"
-                    type="number"
-                    min="5"
-                    max="60"
-                    required
-                    defaultValue={d.interval}
-                  />
-                  分钟
-                  <select name="quality" defaultValue={d.quality}>
-                    {["4K", "1080p", "720p", "仅音频"].map((q) => (
-                      <option key={q}>{q}</option>
-                    ))}
-                  </select>
-                  <label>
-                    <input name="auto" type="checkbox" defaultChecked />{" "}
-                    自动下载
-                  </label>
-                  <label>
-                    <input type="checkbox" name="latest" /> 补下最新
-                  </label>
-                  <button className="pink">添加监控</button>
-                </form>
-                <table>
-                  <thead>
-                    <tr>
-                      {d.headers.map((h, n) => (
-                        <th key={n}>{h}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {d.rows.map((row, n) => (
-                      <tr key={n}>
-                        {row.map((cell, k) => (
-                          <td key={k}>
-                            {Array.isArray(cell)
-                              ? cell.map(([id, text, on]) => (
-                                  <button
-                                    key={id}
-                                    disabled={!on}
-                                    onClick={() => send("button", id)}
-                                  >
-                                    {text}
-                                  </button>
-                                ))
-                              : cell}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </>
-            )}
+              </header>
+              <button
+                onClick={() => {
+                  send("nav", 11);
+                  send("category", 2);
+                }}
+              >
+                启动与默认监控设置
+              </button>
+              <button onClick={authors}>按作者配置自动下载</button>
+            </>
           </section>
         </div>
       )}

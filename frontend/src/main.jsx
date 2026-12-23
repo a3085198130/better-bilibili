@@ -15,7 +15,8 @@ import {
   Users,
   Activity,
   Settings,
-  PanelLeft,
+  PanelLeftClose,
+  PanelLeftOpen,
   Video,
   HardDrive,
   Download,
@@ -74,7 +75,7 @@ function Page({ d }) {
     [latest, L] = useState(false);
   const ids = d.videos?.map((v) => v.bvid) || [];
   useEffect(() => P([]), [ids.join(",")]);
-  if (i === 10) return <Monitor d={d} send={send} />;
+  if (i === 10) return <Monitor picture={picture} d={d} send={send} />;
   if (i === 5) return <Library {...{ d, send, picture }} />;
   if ((i === 2 && d.profile) || (i === 7 && d.account))
     return (
@@ -453,7 +454,7 @@ function App() {
         </button>
         <button className="caption" onClick={() => collapse(!small)}>
           {!small && "导航"}
-          <PanelLeft size={16} />
+          {small ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
         </button>
         <nav>
           {d.names.map((n, i) => {
@@ -467,6 +468,9 @@ function App() {
               >
                 <Icon size={18} />
                 {!small && n}
+                {i === 5 && d.count > 0 && (
+                  <span className="queueCount">{d.count}</span>
+                )}
                 {i === 8 && d.unread && " •"}
               </button>
             );

@@ -55,6 +55,10 @@ def test_react_routes(tmp_path, qtbot, monkeypatch):
         if index == 2:
             model.uid = 123
             model.creator = creator
+        else:
+            model.creator = {"cards": [{"name": str(n), "count": n} for n in range(4)]}
+            for n in range(4):
+                model.folders.addItem(str(n), n)
         model.videos = {
             f"BV{k}": {
                 "bvid": f"BV{k}",
@@ -69,9 +73,31 @@ def test_react_routes(tmp_path, qtbot, monkeypatch):
         assert js(
             "document.querySelectorAll('.poster')[0].offsetTop === document.querySelectorAll('.poster')[3].offsetTop"
         )
+        if index == 7:
+            js("document.querySelector('.switch button:last-child').click()")
+            qtbot.waitUntil(
+                lambda: js("document.querySelectorAll('.album').length===4")
+            )
+            assert js(
+                "document.querySelectorAll('.album')[0].offsetTop===document.querySelectorAll('.album')[2].offsetTop && document.querySelectorAll('.album')[3].offsetTop>document.querySelectorAll('.album')[0].offsetTop"
+            )
         window.sidebar.name = ""
         window.navigate(0)
         qtbot.waitUntil(lambda: js("!document.querySelector('.poster')"))
+    window.monitor.set_paused(True)
+    window.monitor.save(123)
+    window.navigate(10)
+    qtbot.waitUntil(
+        lambda: js(
+            "!!document.querySelector('.center>header button:nth-last-child(2)')"
+        )
+    )
+    js("document.querySelector('.center>header button:nth-last-child(2)').click()")
+    qtbot.waitUntil(lambda: js("!!document.querySelector('.authors .authorRow')"))
+    js("document.querySelector('.authors .foot .pink').click()")
+    qtbot.waitUntil(lambda: "author_gap" in window.cfg.data)
+    web.act("rule", json.dumps(["123", "toggle", False]))
+    assert not json.loads(web.snapshot())["rules"][0][1]
     window.tray.hide()
     window.close()
     web.view.deleteLater()

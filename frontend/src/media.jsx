@@ -1,3 +1,4 @@
+import { Folders } from "./collections";
 import React, { useState } from "react";
 import {
   FolderOpen,
@@ -227,6 +228,8 @@ export function Posters({
   const [select, A] = useState(false),
     [folders, B] = useState(false),
     p = d.profile;
+  if (folders && !p)
+    return <Folders {...{ d, send, picture }} back={() => B(false)} />;
   const download = (list) => send("download", [list, q]);
   return (
     <article className="media">
@@ -290,7 +293,7 @@ export function Posters({
           </div>
         </header>
       )}
-      {(folders || p) &&
+      {p &&
         d.groups?.map((g, n) => (
           <button
             key={n}

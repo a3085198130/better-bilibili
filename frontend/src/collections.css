@@ -1,0 +1,335 @@
+.shell button {
+  transition:
+    background-color 0.18s,
+    color 0.18s,
+    box-shadow 0.18s,
+    transform 0.18s,
+    border-color 0.18s;
+}
+.shell button:active:not(:disabled) {
+  transform: scale(0.96);
+}
+.shell button:focus-visible,
+.shell input:focus-visible,
+.shell select:focus-visible {
+  outline: 3px solid #fe2c5536;
+  outline-offset: 1px;
+}
+.shell article select {
+  appearance: none;
+  background: white
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%2386868b' stroke-width='1.4' fill='none'/%3E%3C/svg%3E")
+    no-repeat right 10px center/16px;
+  padding-right: 33px;
+}
+.shell article button.pink {
+  background: #fe2c55;
+  color: #16161a;
+  box-shadow: 0 9px 22px #fe2c5530;
+}
+.shell .media button.pink:hover {
+  background: #ff4267;
+  filter: none;
+}
+.shell .media .switch {
+  display: flex;
+  padding: 4px;
+  gap: 4px;
+}
+.queueCount {
+  margin-left: auto;
+  background: #ffe9ed;
+  color: #fe2c55;
+  border: 1px solid #ffafbf;
+  padding: 0 6px;
+  border-radius: 12px;
+  font-size: 11px;
+}
+.small .queueCount {
+  display: none;
+}
+.collections header:nth-child(2) {
+  color: #86868b;
+  font-size: 13px;
+}
+.albums {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.shell .albums .album {
+  display: block;
+  border: 1px solid #e3e3e6;
+  border-radius: 24px;
+  padding: 0;
+  overflow: hidden;
+  height: auto;
+  background: #fff;
+  text-align: left;
+  box-shadow: 0 2px 5px #1111;
+}
+.shell .album:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px #16162018;
+}
+.albumArt {
+  aspect-ratio: 4/3;
+  background: linear-gradient(145deg, #fff0f3, #efeafb);
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+.albumArt img {
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+}
+.albumArt svg {
+  color: #ff7993;
+  width: 20%;
+  height: 20%;
+}
+.album > div:last-child {
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  gap: 10px;
+}
+.album > div:last-child > svg:first-child {
+  background: #ffe9ee;
+  color: #fe2c55;
+  border: 1px solid #ffbccc;
+  padding: 8px;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+}
+.album > div:last-child > div {
+  flex: 1;
+  min-width: 0;
+}
+.album b,
+.album small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.album b {
+  font-size: 15px;
+  color: #1d1d1f;
+}
+.album small {
+  font-weight: 400;
+  font-size: 11px;
+}
+.center .curtain {
+  background: #11111870;
+  backdrop-filter: blur(4px);
+  z-index: 500;
+}
+.center .authors {
+  width: min(760px, 94vw);
+  height: min(96vh, 940px);
+  display: flex;
+  flex-direction: column;
+  background: #fbfbfc;
+  border-radius: 24px;
+  box-shadow: 0 24px 84px #0004;
+  overflow: hidden;
+  font-size: 13px;
+}
+.center .row {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.authors .cap,
+.authors .foot {
+  padding: 14px 20px;
+  border-bottom: 1px solid #dddde0;
+}
+.authors .foot {
+  border-top: 1px solid #dddde0;
+  border-bottom: none;
+  padding-block: 10px;
+}
+.authors .cap h1 {
+  font-size: 16px;
+}
+.authors .scrollBody {
+  overflow: auto;
+  padding: 16px 20px;
+  flex: 1;
+}
+.center .authors small,
+.center > header small,
+.center section header div small {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-weight: 400;
+  color: #86868b;
+}
+.statusBox,
+.authorRow,
+.addAuthor {
+  border: 1px solid #e0e0e3;
+  background: #ffffff73;
+  padding: 10px 12px;
+  border-radius: 13px;
+  margin-bottom: 8px;
+}
+.statusBox {
+  margin-bottom: 17px;
+}
+.statusBox b {
+  font-size: 14px;
+}
+.statusBox b:before {
+  content: "";
+  display: inline-block;
+  background: #00cc91;
+  border-radius: 50%;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+}
+.parameters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  color: #88888d;
+  margin: 7px 0 16px;
+  font-size: 12px;
+}
+.authors .parameters input:not([type="checkbox"]),
+.authors .parameters select {
+  width: 100%;
+  display: block;
+  height: 36px;
+  margin-top: 6px;
+}
+.authors input[type="checkbox"] {
+  appearance: none;
+  display: inline-block;
+  vertical-align: middle;
+  width: 34px;
+  height: 19px;
+  border-radius: 24px;
+  background: #dedee1;
+  cursor: pointer;
+  position: relative;
+}
+.authors input[type="checkbox"]:before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 2px;
+  background: #737379;
+  border-radius: 50%;
+  width: 15px;
+  height: 15px;
+  transition: transform 0.18s;
+}
+.authors input:checked {
+  background: #fe2c55;
+}
+.authors input:checked:before {
+  transform: translateX(13px);
+  background: #111;
+}
+.parameters input[type="checkbox"] {
+  display: block;
+  margin-top: 14px;
+}
+.center .authors .ghost,
+.center .module button {
+  border: 0;
+  background: none;
+  padding: 0 7px;
+}
+.center .authors .ghost:hover {
+  background: #ededf1;
+}
+.center .authors .violet {
+  background: #f1edff;
+  color: #805bff;
+  border-color: #d4c7ff;
+  height: 32px;
+}
+.addAuthor {
+  margin-top: 9px;
+  padding: 8px;
+}
+.addAuthor input[name="uid"] {
+  flex: 1;
+  min-width: 90px;
+  height: 36px;
+}
+.authorRow {
+  border-radius: 9px;
+  padding: 7px 9px;
+}
+.authorRow .identity {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.authorRow .identity small {
+  font-size: 10px;
+  margin: 1px 0;
+}
+.authorRow .identity .fault {
+  color: #c92949;
+}
+.authorRow .identity b {
+  font-size: 14px;
+}
+.center .authorRow .portrait {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  padding: 0;
+  overflow: hidden;
+  background: #fff0f3;
+}
+.portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.center .authorRow button.danger {
+  height: 30px;
+  padding: 0 8px;
+}
+.authorRow form {
+  margin-top: 10px;
+}
+.authorRow form input[type="number"] {
+  width: 80px;
+}
+.center .event.bad svg {
+  background: #ffe9ee;
+  color: #fe2c55;
+}
+.center .event small {
+  font-size: 10px;
+}
+@media (max-width: 960px) {
+  .albums {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 680px) {
+  .parameters {
+    grid-template-columns: 1fr 1fr;
+  }
+  .authors .row {
+    flex-wrap: wrap;
+  }
+  .albums {
+    grid-template-columns: 1fr;
+  }
+}

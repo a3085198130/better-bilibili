@@ -1,8 +1,11 @@
 from ..utils.bilibili import fetch as fetch_space
+from .personal import cookie_value
 
 
 def fetch(uid, page, order):
-    return fetch_space(uid, page, order, profile_only_on_error=True)
+    return fetch_space(
+        uid, page, order, profile_only_on_error=True, cookie=cookie_value()
+    )
 
 
 def poll(uid, anchor, stamp, stop):

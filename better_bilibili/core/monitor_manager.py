@@ -1,6 +1,7 @@
 import json
 import sqlite3
 from threading import Event
+from time import time
 
 from PySide6.QtCore import QObject, QThreadPool, QTimer, Signal, Slot
 
@@ -20,7 +21,14 @@ class MonitorManager(QObject):
         self.downloads = downloads
         self.db = downloads.db
         self.pool = QThreadPool(self)
-        self.pool.setMaxThreadCount(2)
+        self.pool.setMaxThreadCount(1)
+        self.cooldown = int(downloads.cfg.data.get("monitor_resume_at", 0))
+        self.gap = downloads.cfg.data.get("author_gap", 10)
+        self.resume = QTimer(self)
+        self.resume.setSingleShot(True)
+        self.resume.timeout.connect(self.retry_after_limit)
+        if self.cooldown > time():
+            self.resume.start(int((self.cooldown - time() + 1) * 1000))
         self.jobs = {}
         self.timers = {}
         self.closing = False
@@ -153,8 +161,19 @@ class MonitorManager(QObject):
             current == uid and not stop.is_set() for current, stop in self.jobs.values()
         )
 
+    def retry_after_limit(self):
+        if not self.paused and not self.closing:
+            for uid in self.timers:
+                self.check(uid)
+
+    @staticmethod
+    def spaced_poll(delay, uid, anchor, stamp, stop):
+        if not stop.wait(delay):
+            return poll(uid, anchor, stamp, stop)
+        return None
+
     def check(self, uid, *, notify=True):
-        if self.closing or self.busy(uid):
+        if self.closing or self.busy(uid) or self.cooldown > time():
             return
         row = self.db.execute(
             "SELECT last_seen_bvid,last_time FROM MonitorRule WHERE uid=?", (uid,)
@@ -162,7 +181,7 @@ class MonitorManager(QObject):
         if not row:
             return
         stop = Event()
-        job = Worker(poll, uid, *row, stop)
+        job = Worker(self.spaced_poll, self.gap if self.jobs else 0, uid, *row, stop)
         self.jobs[job.result] = (uid, stop)
         job.result.done.connect(self.done)
         job.result.failed.connect(self.failed)
@@ -207,6 +226,12 @@ class MonitorManager(QObject):
                         if len(messages) == 1
                         else f"{result[0]['name']} 新增 {len(messages)} 条投稿"
                     )
+        if any(token in error for token in ("HTTP 412", "-352", "HTTP (429)")):
+            self.cooldown = int(time()) + 900
+            self.resume.start(901000)
+            for _, pending in self.jobs.values():
+                pending.set()
+            self.downloads.cfg.save(monitor_resume_at=self.cooldown)
         if error:
             with self.db as db:
                 db.execute(
